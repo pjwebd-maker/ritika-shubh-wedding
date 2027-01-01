@@ -48,14 +48,22 @@ footer a{color:var(--light)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .hero{min-height:100svh;position:relative;display:flex;align-items:flex-end;justify-content:center;background:var(--deep)}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,10,18,.04) 35%,rgba(30,10,18,.78) 100%)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,10,18,.02) 28%,rgba(30,10,18,.5) 58%,rgba(30,10,18,.86) 100%)}
 .hero div{position:relative;z-index:2;text-align:center;color:#fff;padding:100px 20px 56px;text-shadow:0 2px 18px rgba(0,0,0,.4)}
 .hero h1{font-size:clamp(58px,10vw,118px);line-height:.95;margin:10px 0 14px}
 .hero p{margin:0 0 8px;font-size:19px}
 .hero .date{font:600 16px var(--label);letter-spacing:1px;margin:14px 0 26px}
 .hero .btn{text-shadow:none}
+.hero .count{padding:0;margin:0 auto 28px}.hero .count[hidden]{display:none}
+.hero .count p{font:italic 500 25px/1.2 var(--display);font-variant-numeric:lining-nums;color:#ffe6b8;margin:0 0 10px}
+.hero .count ul{list-style:none;display:flex;justify-content:center;margin:0;padding:0}
+.hero .count li{width:88px;border-left:1px solid rgba(255,230,184,.5);font:600 13px var(--label);letter-spacing:.4px}
+.hero .count ul[hidden]{display:none}
+.hero .count li:first-child{border-left:0}
+.hero .count b{display:block;font:600 46px/1 var(--display);font-variant-numeric:lining-nums tabular-nums;margin-bottom:5px}
 .blessings img{width:100%;max-width:1500px;height:auto;margin:auto}
 .photos{display:grid;grid-template-columns:.739fr 1.5fr;gap:14px;padding:14px;background:#eee4da}.photos img{width:100%;height:auto}
+@media(max-width:420px){.hero .count li{width:74px}.hero .count b{font-size:36px}.hero .count p{font-size:22px}.hero .count{margin-bottom:22px}.hero div{padding:80px 14px 36px}.hero .date{margin:8px 0 18px}.hero h1{font-size:min(58px,15vw)}}
 @media(max-width:750px){.photos{grid-template-columns:1fr}}
 </style>
 </head>
@@ -67,9 +75,35 @@ footer a{color:var(--light)}
     <h1>Ritika &amp; Shubh</h1>
     <p>#RitiKaShubh</p>
     <p class="date">20 January 2027, Jaipur</p>
+    <div class="count" id="count" hidden><p></p><ul role="timer"><li><b></b>Days</li><li><b></b>Hours</li><li><b></b>Minutes</li><li><b></b>Seconds</li></ul></div>
     <a class="btn gold" href="#welcome">Open guest details</a>
   </div>
 </header>
+<script>
+// Countdown. +05:30 is India time, so every phone shows the same count wherever it is.
+{
+const START = Date.parse('2027-01-19T11:00:00+05:30'), END = Date.parse('2027-01-21T12:00:00+05:30');
+const box = document.getElementById('count'), line = box.querySelector('p'), list = box.querySelector('ul'), cells = box.querySelectorAll('b');
+const say = t => { if (line.textContent !== t) line.textContent = t; };
+const tick = () => {
+  const now = Date.now(), s = Math.ceil((START - now) / 1000);
+  list.hidden = s <= 0;
+  if (s <= 0) {
+    say(now < END ? 'The celebrations have begun!' : 'Thank you for celebrating with us');
+  } else {
+    say('The celebrations begin on 19 January');
+    [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach((n, i) => {
+      const li = cells[i].parentNode;
+      cells[i].textContent = i ? String(n).padStart(2, '0') : n;
+      li.lastChild.textContent = ['Day', 'Hour', 'Minute', 'Second'][i] + (n === 1 ? '' : 's');
+    });
+  }
+  box.hidden = false;
+  setTimeout(tick, 1000 - now % 1000);
+};
+tick();
+}
+</script>
 
 <div class="blessings"><img src="images/blessings.jpg" width="1536" height="1024" alt="With the blessings of Lord Mahavir, Lord Ganesha, Lord Swaminarayan and Mahant Swami Maharaj"></div>
 
@@ -131,7 +165,7 @@ function passForm(form, box, onOpen) {
   });
 }
 if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) location.protocol = 'https:';
-const CHECK = {"iv": "TjcjgfIkRJeGNN/U", "data": "1tajongVMOZp9y4bSh1+oDc6"};
+const CHECK = {"iv": "wALyFEGAdYhPeOo0", "data": "aFP7PsdmkUDmBp61HfeEedp/"};
 passForm(document.getElementById('pass'), CHECK, () => { location.href = 'guests.html'; });
 // Guests who already entered the passcode on this device go straight in.
 const saved = store.get();
